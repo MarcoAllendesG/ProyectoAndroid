@@ -1,20 +1,22 @@
 package com.example.rolin
 
-import android.content.ContentValues
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.rolin.data.DatabaseHelper
-import com.example.rolin.data.UserContract
 import com.example.rolin.databinding.ActivityInventarioBinding
 import com.example.rolin.databinding.DialogObjetoBinding
+import com.google.firebase.firestore.FirebaseFirestore
 import java.util.UUID
+
 /**
  * Pantalla encargada de administrar el inventario del personaje mediante un RecyclerView.
- * Permite crear, editar, eliminar y persistir objetos asociados a una sesión específica.
+ * Permite crear, editar, eliminar y persistir objetos en Cloud Firestore bajo el perfil del usuario.
  */
 class InventarioAc : AppCompatActivity() {
 
@@ -22,7 +24,7 @@ class InventarioAc : AppCompatActivity() {
     private val listaObjetos = mutableListOf<ObjetoItem>()
     private lateinit var adapter: ObjetoAdapter
 
-    private lateinit var dbHelper: DatabaseHelper
+    private lateinit var db: FirebaseFirestore
     private var userEmail: String = ""
     private var sessionCode: String = ""
 
@@ -31,7 +33,11 @@ class InventarioAc : AppCompatActivity() {
         binding = ActivityInventarioBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        dbHelper = DatabaseHelper(this)
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+
+        db = FirebaseFirestore.getInstance()
         userEmail = intent.getStringExtra("USER_EMAIL") ?: ""
         sessionCode = intent.getStringExtra("SESSION_CODE") ?: ""
 
@@ -47,66 +53,80 @@ class InventarioAc : AppCompatActivity() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = adapter
 
-        cargarInventario()
+        // Escucha los objetos del personaje en tiempo real
+        escucharInventario()
 
         binding.btnAgregar.setOnClickListener {
             mostrarDialogoFormulario(null)
         }
     }
+
     /**
-     * Recupera los objetos almacenados en SQLite para el usuario y sala actuales
-     * y actualizando la lista visual del adaptador de paso.
+     * Escucha en tiempo real los objetos almacenados en:
+     * personajes/{userEmail}/inventario
      */
-    private fun cargarInventario() {
-        val db = dbHelper.readableDatabase
-        val cursor = db.query(
-            UserContract.InventoryEntry.TABLE_NAME,
-            null,
-            "${UserContract.InventoryEntry.COLUMN_USER_EMAIL} = ? AND ${UserContract.InventoryEntry.COLUMN_SESSION_CODE} = ?",
-            arrayOf(userEmail, sessionCode),
-            null, null, null
-        )
+    private fun escucharInventario() {
+        if (userEmail.isBlank()) return
 
-        listaObjetos.clear()
-        while (cursor.moveToNext()) {
-            val uuid = cursor.getString(cursor.getColumnIndexOrThrow(UserContract.InventoryEntry.COLUMN_ITEM_UUID))
-            val nombre = cursor.getString(cursor.getColumnIndexOrThrow(UserContract.InventoryEntry.COLUMN_NOMBRE))
-            val cantidad = cursor.getInt(cursor.getColumnIndexOrThrow(UserContract.InventoryEntry.COLUMN_CANTIDAD))
-            listaObjetos.add(ObjetoItem(uuid, nombre, cantidad))
-        }
-        cursor.close()
-        adapter.notifyDataSetChanged()
-    }
+        db.collection("personajes").document(userEmail)
+            .collection("inventario")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null || snapshots == null) return@addSnapshotListener
 
-    override fun onPause() {
-        super.onPause()
-        guardarInventario()
-    }
-    /**
-     * Sincroniza el estado actual de la lista de objetos con la base de datos local
-     * al pausar o abandonar la actividad.
-     */
-    private fun guardarInventario() {
-        val db = dbHelper.writableDatabase
-        db.delete(
-            UserContract.InventoryEntry.TABLE_NAME,
-            "${UserContract.InventoryEntry.COLUMN_USER_EMAIL} = ? AND ${UserContract.InventoryEntry.COLUMN_SESSION_CODE} = ?",
-            arrayOf(userEmail, sessionCode)
-        )
-
-        for (item in listaObjetos) {
-            val values = ContentValues().apply {
-                put(UserContract.InventoryEntry.COLUMN_ITEM_UUID, item.id) // Asegúrate que la propiedad en ObjetoItem se llame 'id'
-                put(UserContract.InventoryEntry.COLUMN_USER_EMAIL, userEmail)
-                put(UserContract.InventoryEntry.COLUMN_SESSION_CODE, sessionCode)
-                put(UserContract.InventoryEntry.COLUMN_NOMBRE, item.nombre)
-                put(UserContract.InventoryEntry.COLUMN_CANTIDAD, item.cantidad)
+                listaObjetos.clear()
+                for (doc in snapshots.documents) {
+                    val id = doc.getString("id") ?: doc.id
+                    val nombre = doc.getString("nombre") ?: ""
+                    val cantidad = doc.getLong("cantidad")?.toInt() ?: 1
+                    listaObjetos.add(ObjetoItem(id, nombre, cantidad))
+                }
+                adapter.notifyDataSetChanged()
             }
-            db.insert(UserContract.InventoryEntry.TABLE_NAME, null, values)
-        }
     }
+
     /**
-     * Muestra un cuadro de diálogo para registrar un nuevo objeto u modificar uno ya existente.
+     * Guarda o actualiza un objeto directamente en Firestore usando su UUID como ID de documento.
+     */
+    private fun guardarObjetoEnFirestore(item: ObjetoItem, esEdicion: Boolean) {
+        if (userEmail.isBlank()) return
+
+        val datosObjeto = hashMapOf(
+            "id" to item.id,
+            "nombre" to item.nombre,
+            "cantidad" to item.cantidad
+        )
+
+        db.collection("personajes").document(userEmail)
+            .collection("inventario").document(item.id)
+            .set(datosObjeto)
+            .addOnSuccessListener {
+                val mensaje = if (esEdicion) "Objeto modificado" else "Objeto agregado"
+                Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Error al guardar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /**
+     * Elimina el objeto seleccionado de Firestore.
+     */
+    private fun eliminarObjetoDeFirestore(item: ObjetoItem) {
+        if (userEmail.isBlank()) return
+
+        db.collection("personajes").document(userEmail)
+            .collection("inventario").document(item.id)
+            .delete()
+            .addOnSuccessListener {
+                Toast.makeText(this, "${item.nombre} eliminado", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Error al eliminar: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+    /**
+     * Muestra un cuadro de diálogo para registrar un nuevo objeto o modificar uno ya existente.
      *
      * @param item Objeto a editar o crear.
      */
@@ -130,17 +150,15 @@ class InventarioAc : AppCompatActivity() {
             if (nombre.isEmpty() || cantidadStr.isEmpty()) {
                 Toast.makeText(this, "Por favor, llena todos los campos", Toast.LENGTH_SHORT).show()
             } else {
-                val cantidad = cantidadStr.toInt()
+                val cantidad = cantidadStr.toIntOrNull() ?: 1
 
                 if (item != null) {
                     item.nombre = nombre
                     item.cantidad = cantidad
-                    adapter.notifyDataSetChanged()
-                    Toast.makeText(this, "Objeto modificado", Toast.LENGTH_SHORT).show()
+                    guardarObjetoEnFirestore(item, esEdicion = true)
                 } else {
                     val nuevoItem = ObjetoItem(UUID.randomUUID().toString(), nombre, cantidad)
-                    listaObjetos.add(nuevoItem)
-                    adapter.notifyItemInserted(listaObjetos.size - 1)
+                    guardarObjetoEnFirestore(nuevoItem, esEdicion = false)
                 }
                 dialog.dismiss()
             }
@@ -149,6 +167,7 @@ class InventarioAc : AppCompatActivity() {
         builder.setNegativeButton("Cancelar") { dialog, _ -> dialog.dismiss() }
         builder.create().show()
     }
+
     /**
      * Muestra una alerta de confirmación antes de remover un objeto del inventario.
      *
@@ -160,11 +179,7 @@ class InventarioAc : AppCompatActivity() {
             .setTitle("Eliminar objeto")
             .setMessage("¿Estás seguro de que deseas eliminar '${item.nombre}' del inventario?")
             .setPositiveButton("Eliminar") { dialog, _ ->
-                listaObjetos.removeAt(posicion)
-                adapter.notifyItemRemoved(posicion)
-                adapter.notifyItemRangeChanged(posicion, listaObjetos.size)
-
-                Toast.makeText(this, "${item.nombre} eliminado", Toast.LENGTH_SHORT).show()
+                eliminarObjetoDeFirestore(item)
                 dialog.dismiss()
             }
             .setNegativeButton("Cancelar") { dialog, _ ->

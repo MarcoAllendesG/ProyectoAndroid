@@ -1,77 +1,190 @@
 package com.example.rolin
 
 import androidx.lifecycle.ViewModel
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+
 /**
  * Representa la entidad de un enemigo o monstruo dentro del registro de combate.
- *
- * @property id Identificador único de la ficha del enemigo.
- * @property name Nombre descriptivo del enemigo en mesa.
- * @property maxHp Puntos de vida máximos iniciales.
- * @property currentHp Puntos de vida actuales durante el encuentro.
- * @property imageUri Ruta local opcional de la imagen o avatar asignado.
  */
 data class EnemyEntity(
-    val id: String,
-    val name: String,
-    val maxHp: Int,
-    var currentHp: Int,
+    val id: String = "",
+    val name: String = "",
+    val maxHp: Int = 1,
+    var currentHp: Int = 1,
     val imageUri: String? = null
 )
+
+/**
+ * Representa el resumen en vivo de un jugador conectado a la sala actual.
+ */
+data class PlayerSummary(
+    val email: String = "",
+    val nombre: String = "Sin nombre",
+    val raza: String = "",
+    val clase: String = "",
+    val nivel: String = "1",
+    val vidaActual: String = "0",
+    val vidaMax: String = "0",
+    val manaActual: String = "0",
+    val manaMax: String = "0"
+)
+
 /**
  * ViewModel compartido entre los fragmentos del Dungeon Master.
- * Mantiene el estado reactivo de la sesión, el código de sala y la lista de enemigos
- * en combate sobreviviendo a cambios de configuración.
+ * Sincroniza en tiempo real enemigos y fichas de jugadores desde Cloud Firestore.
  */
 class DungeonMasterViewModel : ViewModel() {
+
+    private val db = FirebaseFirestore.getInstance()
 
     private val _enemies = MutableStateFlow<List<EnemyEntity>>(emptyList())
     val enemies: StateFlow<List<EnemyEntity>> = _enemies
 
-    var campaignCode: String = "CAMP-7742"
+    private val _players = MutableStateFlow<List<PlayerSummary>>(emptyList())
+    val players: StateFlow<List<PlayerSummary>> = _players
+
+    var campaignCode: String = ""
+    var dmEmail: String = ""
+
+    private var enemiesListener: ListenerRegistration? = null
+    private var roomPlayersListener: ListenerRegistration? = null
+    private val playerProfileListeners = mutableMapOf<String, ListenerRegistration>()
+    private val playersMap = mutableMapOf<String, PlayerSummary>()
+
     /**
-     * Crea y añade una nueva ficha de enemigo a la lista activa del combate para tener una
-     * idea de su estado actual.
-     *
-     * @param name Nombre del enemigo.
-     * @param maxHp Puntos de vida máximos con los que inicia.
-     * @param imageUri Ruta opcional de la fotografía seleccionada desde la galería.
+     * Inicia la escucha en tiempo real de enemigos y jugadores para la sala indicada.
+     */
+    fun iniciarSincronizacionSala(code: String) {
+        if (code.isBlank() || (campaignCode == code && enemiesListener != null)) return
+        campaignCode = code
+
+        escucharEnemigos()
+        escucharJugadoresEnSala()
+    }
+
+    /**
+     * Escucha cambios en tiempo real en: salas/{campaignCode}/enemigos
+     */
+    private fun escucharEnemigos() {
+        enemiesListener?.remove()
+        enemiesListener = db.collection("salas").document(campaignCode)
+            .collection("enemigos")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null || snapshots == null) return@addSnapshotListener
+
+                val lista = snapshots.documents.map { doc ->
+                    EnemyEntity(
+                        id = doc.getString("id") ?: doc.id,
+                        name = doc.getString("name") ?: "Enemigo",
+                        maxHp = doc.getLong("maxHp")?.toInt() ?: 1,
+                        currentHp = doc.getLong("currentHp")?.toInt() ?: 1,
+                        imageUri = doc.getString("imageUri")
+                    )
+                }
+                _enemies.value = lista
+            }
+    }
+
+    /**
+     * Escucha qué jugadores se unen a salas/{campaignCode}/jugadores y enlaza
+     * un listener en vivo a personajes/{email} para ver sus estadísticas en tiempo real.
+     */
+    private fun escucharJugadoresEnSala() {
+        roomPlayersListener?.remove()
+        roomPlayersListener = db.collection("salas").document(campaignCode)
+            .collection("jugadores")
+            .addSnapshotListener { snapshots, error ->
+                if (error != null || snapshots == null) return@addSnapshotListener
+
+                val emailsActivos = snapshots.documents.map { it.id }.toSet()
+
+                // Eliminar listeners de jugadores que hayan salido
+                val toRemove = playerProfileListeners.keys.filter { it !in emailsActivos }
+                for (email in toRemove) {
+                    playerProfileListeners[email]?.remove()
+                    playerProfileListeners.remove(email)
+                    playersMap.remove(email)
+                }
+                _players.value = playersMap.values.toList()
+
+                // Suscribirse a la ficha desacoplada de cada jugador conectado
+                for (email in emailsActivos) {
+                    if (!playerProfileListeners.containsKey(email)) {
+                        val listener = db.collection("personajes").document(email)
+                            .addSnapshotListener { doc, _ ->
+                                val resumen = if (doc != null && doc.exists()) {
+                                    PlayerSummary(
+                                        email = email,
+                                        nombre = doc.getString("nombre")?.ifBlank { email } ?: email,
+                                        raza = doc.getString("raza") ?: "",
+                                        clase = doc.getString("clase") ?: "",
+                                        nivel = doc.getString("nivel") ?: "1",
+                                        vidaActual = doc.getString("vidaActual") ?: "0",
+                                        vidaMax = doc.getString("vidaMax") ?: "0",
+                                        manaActual = doc.getString("manaActual") ?: "0",
+                                        manaMax = doc.getString("manaMax") ?: "0"
+                                    )
+                                } else {
+                                    PlayerSummary(email = email, nombre = email)
+                                }
+                                playersMap[email] = resumen
+                                _players.value = playersMap.values.toList()
+                            }
+                        playerProfileListeners[email] = listener
+                    }
+                }
+            }
+    }
+
+    /**
+     * Crea y guarda un nuevo enemigo directamente en Firestore.
      */
     fun addEnemy(name: String, maxHp: Int, imageUri: String? = null) {
-        val newEnemy = EnemyEntity(
-            id = System.currentTimeMillis().toString(),
-            name = name,
-            maxHp = maxHp,
-            currentHp = maxHp,
-            imageUri = imageUri
+        if (campaignCode.isBlank()) return
+        val id = System.currentTimeMillis().toString()
+        val enemyData = hashMapOf(
+            "id" to id,
+            "name" to name,
+            "maxHp" to maxHp,
+            "currentHp" to maxHp,
+            "imageUri" to imageUri
         )
-        _enemies.value = _enemies.value + newEnemy
+
+        db.collection("salas").document(campaignCode)
+            .collection("enemigos").document(id)
+            .set(enemyData)
     }
+
     /**
-     * Modifica los puntos de vida actuales de un enemigo específico siguiendo lo ocurrido
-     * durante el combate que se este haciendo, asegurando
-     * que el valor resultante se mantenga entre 0 y su vida máxima.
-     *
-     * @param enemyId Identificador único del enemigo a modificar.
-     * @param delta Cantidad de vida a sumar (positivo) o restar (negativo).
+     * Actualiza la vida del enemigo en Firestore manteniendo el rango [0, maxHp].
      */
     fun updateEnemyHp(enemyId: String, delta: Int) {
-        _enemies.value = _enemies.value.map { enemy ->
-            if (enemy.id == enemyId) {
-                val newHp = (enemy.currentHp + delta).coerceIn(0, enemy.maxHp)
-                enemy.copy(currentHp = newHp)
-            } else {
-                enemy
-            }
-        }
+        if (campaignCode.isBlank()) return
+        val enemy = _enemies.value.find { it.id == enemyId } ?: return
+        val newHp = (enemy.currentHp + delta).coerceIn(0, enemy.maxHp)
+
+        db.collection("salas").document(campaignCode)
+            .collection("enemigos").document(enemyId)
+            .update("currentHp", newHp)
     }
+
     /**
-     * Elimina permanentemente la ficha de un enemigo para que ya no se muestre.
-     *
-     * @param enemyId Identificador único del enemigo a remover.
+     * Elimina el enemigo de Firestore.
      */
     fun removeEnemy(enemyId: String) {
-        _enemies.value = _enemies.value.filter { it.id != enemyId }
+        if (campaignCode.isBlank()) return
+        db.collection("salas").document(campaignCode)
+            .collection("enemigos").document(enemyId)
+            .delete()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        enemiesListener?.remove()
+        roomPlayersListener?.remove()
+        playerProfileListeners.values.forEach { it.remove() }
     }
 }

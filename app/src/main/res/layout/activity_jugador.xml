@@ -14,257 +14,487 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/menu_navegacion">
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ficha de Personaje D&amp;D"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="20dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="16dp">
+
+        <ImageView
+            android:id="@+id/imgAvatarPersonaje"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_marginEnd="12dp"
+            android:background="#E0E0E0"
+            android:scaleType="centerCrop"
+            android:contentDescription="Avatar del jugador"
+            android:src="@android:drawable/ic_menu_camera" />
+
         <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:hint="Nombre del Personaje">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNombre"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <GridLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="2"
+                android:alignmentMode="alignBounds">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_marginEnd="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:hint="Raza">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etRaza"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_marginBottom="4dp"
+                    android:hint="Clase">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etClase"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:layout_marginEnd="4dp"
+                    android:hint="Nivel">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etNivel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill_horizontal"
+                    android:hint="Dados">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etDados"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </GridLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Estadísticas"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="6dp"/>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:columnCount="2"
+        android:rowCount="3"
+        android:alignmentMode="alignBounds">
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Fuerza (STR)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etFuerza"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:layout_width="match_parent"
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Inteligencia (INT)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etInteligencia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Bloqueo (BLO)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etBloqueo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Contrataque (CON)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etContrataque"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Destreza (DEX)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etDestreza"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_columnWeight="1"
+        android:layout_gravity="fill_horizontal"
+        android:layout_margin="4dp"
+        android:hint="Sabiduría (SAR)">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etSabiduría"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+    </com.google.android.material.textfield.TextInputLayout>
+    </GridLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Atributos"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="6dp"/>
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:alignmentMode="alignBounds">
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Ficha de Personaje D&amp;D"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginBottom="20dp"/>
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Voluntad (VOL)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etVoluntad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Sigilo (SIG)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSigilo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <ImageView
-                    android:id="@+id/imgAvatarPersonaje"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="#E0E0E0"
-                    android:scaleType="centerCrop"
-                    android:contentDescription="Avatar del jugador"
-                    android:src="@android:drawable/ic_menu_camera" />
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Intimidación (INTI)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etIntimidacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                <LinearLayout
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Percepción (PER)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPercepcion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Suerte (SUE)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSuerte"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_gravity="fill_horizontal"
+                android:layout_margin="4dp"
+                android:hint="Carisma (CHA)">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCarisma"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </GridLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Estado"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"/>
+
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stretchColumns="0,2"
+            android:layout_marginBottom="16dp">
+
+            <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
+                <EditText
+                    android:id="@+id/etVidaActual"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <EditText
-                        android:id="@+id/etNombre"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="Nombre del Personaje"
-                        android:inputType="textPersonName"/>
-
-                    <GridLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:columnCount="2"
-                        android:alignmentMode="alignBounds">
-
-                        <EditText android:id="@+id/etRaza" android:layout_width="0dp" android:layout_gravity="fill_horizontal" android:layout_columnWeight="1" android:layout_height="wrap_content" android:hint="Raza" android:inputType="text"/>
-                        <EditText android:id="@+id/etClase" android:layout_width="0dp" android:layout_gravity="fill_horizontal" android:layout_columnWeight="1" android:layout_height="wrap_content" android:hint="Clase" android:inputType="text" />
-                        <EditText android:id="@+id/etNivel" android:layout_width="0dp" android:layout_gravity="fill_horizontal" android:layout_columnWeight="1" android:layout_height="wrap_content" android:hint="Nivel" android:inputType="number"/>
-                        <EditText android:id="@+id/etDados" android:layout_width="0dp" android:layout_gravity="fill_horizontal" android:layout_columnWeight="1" android:layout_height="wrap_content" android:hint="Dados" android:inputType="number"/>
-                    </GridLayout>
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Estadisticas"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginTop="16dp"/>
-
-            <GridLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:columnCount="2"
-                android:rowCount="3"
-                android:alignmentMode="alignBounds">
-                <EditText android:id="@+id/etFuerza" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Fuerza (STR)" android:inputType="number"/>
-                <EditText android:id="@+id/etInteligencia" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Inteligencia (INT)" android:inputType="number"/>
-                <EditText android:id="@+id/etBloqueo" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Bloqueo (BLO)" android:inputType="number"/>
-                <EditText android:id="@+id/etContrataque" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Contrataque (CON)" android:inputType="number"/>
-                <EditText android:id="@+id/etDestreza" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Destreza (DEX)" android:inputType="number"/>
-                <EditText android:id="@+id/etSabiduría" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Sabiduría (SAR)" android:inputType="number"/>
-            </GridLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Atributos"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginTop="16dp"/>
-
-            <GridLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:columnCount="2"
-                android:rowCount="3"
-                android:alignmentMode="alignBounds">
-                <EditText android:id="@+id/etVoluntad" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Voluntad (VOL)" android:inputType="number"/>
-                <EditText android:id="@+id/etSigilo" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Sigilo (SIG)" android:inputType="number"/>
-                <EditText android:id="@+id/etIntimidacion" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Intimidación (INTI)" android:inputType="number"/>
-                <EditText android:id="@+id/etPercepcion" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Percepción (PER)" android:inputType="number"/>
-                <EditText android:id="@+id/etSuerte" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Suerte (SUE)" android:inputType="number"/>
-                <EditText android:id="@+id/etCarisma" android:layout_width="160dp" android:layout_height="wrap_content" android:hint="Carisma (CHA)" android:inputType="number"/>
-            </GridLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Estado"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginTop="16dp"/>
-
-            <TableLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:stretchColumns="0,2"
-                android:layout_marginBottom="16dp">
-
-                <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
-                    <EditText
-                        android:id="@+id/etVidaActual"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Vida Act."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="/"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:paddingHorizontal="8dp"/>
-                    <EditText
-                        android:id="@+id/etVidaMax"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Vida Máx."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                </TableRow>
-
-                <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
-                    <EditText
-                        android:id="@+id/etManaActual"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Maná Act."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="/"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:paddingHorizontal="8dp"/>
-                    <EditText
-                        android:id="@+id/etManaMax"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Maná Máx."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                </TableRow>
-
-                <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
-                    <EditText
-                        android:id="@+id/etAguanteActual"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Aguante Act."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="/"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:paddingHorizontal="8dp"/>
-                    <EditText
-                        android:id="@+id/etAguanteMax"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:hint="Aguante Máx."
-                        android:inputType="number"
-                        android:gravity="center"/>
-                </TableRow>
-            </TableLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Barras de Estado"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="4dp"/>
-
-            <ProgressBar
-                android:id="@+id/pbVida"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginBottom="8dp"
-                android:progressTint="#4CAF50"
-                android:progressBackgroundTint="#E0E0E0"
-                tools:progress="70"/>
-
-            <ProgressBar
-                android:id="@+id/pbMana"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginBottom="8dp"
-                android:progressTint="#2196F3"
-                android:progressBackgroundTint="#E0E0E0"
-                tools:progress="50"/>
-
-            <ProgressBar
-                android:id="@+id/pbAguante"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginBottom="16dp"
-                android:progressTint="#FFC107"
-                android:progressBackgroundTint="#E0E0E0"
-                tools:progress="80"/>
-
-            <LinearLayout
-                android:id="@+id/personaje_extra"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2">
-
-                <Button
-                    android:id="@+id/btnInventario"
+                    android:hint="Vida Act."
+                    android:inputType="number"
+                    android:gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="/"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:paddingHorizontal="8dp"/>
+                <EditText
+                    android:id="@+id/etVidaMax"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Inventario"
-                    android:textSize="11sp"/>
-                <Button
-                    android:id="@+id/btnHabilidades"
+                    android:hint="Vida Máx."
+                    android:inputType="number"
+                    android:gravity="center"/>
+            </TableRow>
+
+            <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
+                <EditText
+                    android:id="@+id/etManaActual"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Habilidades"
-                    android:textSize="11sp"/>
+                    android:hint="Maná Act."
+                    android:inputType="number"
+                    android:gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="/"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:paddingHorizontal="8dp"/>
+                <EditText
+                    android:id="@+id/etManaMax"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:hint="Maná Máx."
+                    android:inputType="number"
+                    android:gravity="center"/>
+            </TableRow>
 
-            </LinearLayout>
+            <TableRow android:gravity="center_vertical" android:layout_marginBottom="4dp">
+                <EditText
+                    android:id="@+id/etAguanteActual"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:hint="Aguante Act."
+                    android:inputType="number"
+                    android:gravity="center"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="/"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:paddingHorizontal="8dp"/>
+                <EditText
+                    android:id="@+id/etAguanteMax"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:hint="Aguante Máx."
+                    android:inputType="number"
+                    android:gravity="center"/>
+            </TableRow>
+        </TableLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Barras de Estado"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp"/>
+
+        <ProgressBar
+            android:id="@+id/pbVida"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginBottom="8dp"
+            android:progressTint="#4CAF50"
+            android:progressBackgroundTint="#E0E0E0"
+            tools:progress="70"/>
+
+        <ProgressBar
+            android:id="@+id/pbMana"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginBottom="8dp"
+            android:progressTint="#2196F3"
+            android:progressBackgroundTint="#E0E0E0"
+            tools:progress="50"/>
+
+        <ProgressBar
+            android:id="@+id/pbAguante"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginBottom="16dp"
+            android:progressTint="#FFC107"
+            android:progressBackgroundTint="#E0E0E0"
+            tools:progress="80"/>
+
+        <LinearLayout
+            android:id="@+id/personaje_extra"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:weightSum="2">
+
+            <Button
+                android:id="@+id/btnInventario"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Inventario"
+                android:textSize="11sp"/>
+            <Button
+                android:id="@+id/btnHabilidades"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Habilidades"
+                android:textSize="11sp"/>
+
         </LinearLayout>
+    </LinearLayout>
     </ScrollView>
 
     <LinearLayout
@@ -288,7 +518,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Calculadora"
+            android:text="Calcular"
             android:textSize="11sp"/>
         <Button
             android:id="@+id/btnNotas"

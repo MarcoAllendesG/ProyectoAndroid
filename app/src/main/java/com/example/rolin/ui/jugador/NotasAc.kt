@@ -5,46 +5,73 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.rolin.data.DatabaseHelper
-import com.example.rolin.data.UserContract
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+
 /**
  * Bloc de notas rápido integrado para que el jugador registre pistas, eventos
- * o recordatorios de la sesión y los almacene directamente en su ficha de personaje.
+ * o recordatorios de la sesión y los almacene en Cloud Firestore bajo su personaje.
  */
 class NotasAc : AppCompatActivity() {
+
+    private lateinit var db: FirebaseFirestore
+    private var userEmail: String = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_notas)
 
-        val dbHelper = DatabaseHelper(this)
-        val userEmail = intent.getStringExtra("USER_EMAIL") ?: ""
-        val sessionCode = intent.getStringExtra("SESSION_CODE") ?: ""
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
+
+        db = FirebaseFirestore.getInstance()
+        userEmail = intent.getStringExtra("USER_EMAIL") ?: ""
+
         val etNote = findViewById<EditText>(R.id.etNote)
         val btnSave = findViewById<Button>(R.id.btnSave)
 
-        val cursor = dbHelper.readableDatabase.query(
-            UserContract.CharacterEntry.TABLE_NAME,
-            arrayOf(UserContract.CharacterEntry.COLUMN_NOTAS),
-            "${UserContract.CharacterEntry.COLUMN_USER_EMAIL} = ? AND ${UserContract.CharacterEntry.COLUMN_SESSION_CODE} = ?",
-            arrayOf(userEmail, sessionCode), null, null, null
-        )
-        if (cursor.moveToFirst()) {
-            etNote.setText(cursor.getString(0) ?: "")
+        // Cargar las notas guardadas desde personajes/{userEmail}
+        if (userEmail.isNotBlank()) {
+            db.collection("personajes").document(userEmail)
+                .get()
+                .addOnSuccessListener { doc ->
+                    if (doc != null && doc.exists()) {
+                        etNote.setText(doc.getString("notas") ?: "")
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Toast.makeText(this, "Error al cargar notas: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
         }
-        cursor.close()
 
         btnSave.setOnClickListener {
-            val notaTexto = etNote.text.toString()
-            val values = android.content.ContentValues().apply {
-                put(UserContract.CharacterEntry.COLUMN_NOTAS, notaTexto)
+            if (userEmail.isBlank()) {
+                Toast.makeText(this, "Error: usuario no identificado", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            dbHelper.writableDatabase.update(
-                UserContract.CharacterEntry.TABLE_NAME, values,
-                "${UserContract.CharacterEntry.COLUMN_USER_EMAIL} = ? AND ${UserContract.CharacterEntry.COLUMN_SESSION_CODE} = ?",
-                arrayOf(userEmail, sessionCode)
+
+            btnSave.isEnabled = false
+            val notaTexto = etNote.text.toString()
+
+            val datosNota = hashMapOf(
+                "notas" to notaTexto
             )
-            Toast.makeText(this, "Nota guardada", Toast.LENGTH_SHORT).show()
-            finish()
+
+            // SetOptions.merge() actualiza solo el campo 'notas' sin borrar la ficha
+            db.collection("personajes").document(userEmail)
+                .set(datosNota, SetOptions.merge())
+                .addOnSuccessListener {
+                    Toast.makeText(this, "Nota guardada", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+                .addOnFailureListener { e ->
+                    btnSave.isEnabled = true
+                    Toast.makeText(this, "Error al guardar nota: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
         }
     }
 }

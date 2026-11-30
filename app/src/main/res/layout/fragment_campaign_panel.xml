@@ -71,6 +71,7 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.cardview.widget.CardView
+        android:id="@+id/cvPlayersContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
@@ -80,16 +81,31 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <TextView
-            android:id="@+id/tvPlayersStatus"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="24dp"
-            android:text="Comparte el código superior. A medida que tus jugadores ingresen desde sus celulares en modo 'Jugador', verás aparecer aquí sus Hojas de Personaje e inventarios en tiempo real."
-            android:textAlignment="center"
-            android:textColor="#757575"
-            android:textSize="14sp" />
+            android:layout_height="match_parent">
+
+            <!-- Mensaje cuando no hay jugadores (se oculta automáticamente al unirse alguien) -->
+            <TextView
+                android:id="@+id/tvPlayersStatus"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="Comparte el código superior. A medida que tus jugadores ingresen desde sus celulares en modo 'Jugador', verás aparecer aquí sus Hojas de Personaje e inventarios en tiempo real."
+                android:textAlignment="center"
+                android:textColor="#757575"
+                android:textSize="14sp" />
+
+            <!-- Lista en tiempo real de jugadores conectados -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvPlayers"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="8dp"
+                android:clipToPadding="false"
+                android:visibility="gone" />
+        </FrameLayout>
     </androidx.cardview.widget.CardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

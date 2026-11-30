@@ -7,6 +7,9 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
 import com.example.rolin.databinding.ActivityDmBinding
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 /**
  * Actividad contenedora del panel del Dungeon Master (DM).
  * Utiliza un sistema de navegación por pestañas (TabLayout y ViewPager2)
@@ -24,10 +27,16 @@ class DmAc : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityDmBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        windowInsetsController.hide(WindowInsetsCompat.Type.statusBars())
 
-        val incomingCode = intent.getStringExtra("SESSION_CODE")
-        if (!incomingCode.isNullOrEmpty()) {
-            viewModel.campaignCode = incomingCode
+        val incomingCode = intent.getStringExtra("SESSION_CODE") ?: ""
+        val incomingEmail = intent.getStringExtra("USER_EMAIL") ?: ""
+        viewModel.dmEmail = incomingEmail
+
+        if (incomingCode.isNotEmpty()) {
+            viewModel.iniciarSincronizacionSala(incomingCode)
         }
 
         setupViewPager()
