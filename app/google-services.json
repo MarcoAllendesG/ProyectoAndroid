@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "369980013151",
+    "project_id": "rolin-ec6ab",
+    "storage_bucket": "rolin-ec6ab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:369980013151:android:544414080dd7be7dd7b9ea",
+        "android_client_info": {
+          "package_name": "com.example.rolin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "369980013151-00kdu9n2k0k482bg8v80v6g7rm9ievjj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.rolin",
+            "certificate_hash": "66c7ae55911dd7c38bd47946bb94ce04fab297f1"
+          }
+        },
+        {
+          "client_id": "369980013151-dc6vcsgg257de0b5btnte6p9jfmfq0cd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBd2NwjRWqQ9I02T_eN-g7tYbhpR5E-B94"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "369980013151-dc6vcsgg257de0b5btnte6p9jfmfq0cd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
